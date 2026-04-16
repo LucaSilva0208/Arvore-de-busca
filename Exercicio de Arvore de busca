@@ -1,0 +1,256 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <locale.h>
+#include <time.h>
+
+struct TipoArvore {
+    int info;
+    struct TipoArvore* sae;
+    struct TipoArvore* sad;
+};
+
+typedef struct TipoArvore Arvore;
+
+Arvore* inicializa();
+int estaVazia(Arvore* a);
+Arvore* criaNo(int n, Arvore* sae, Arvore* sad);
+Arvore* libera(Arvore* a);
+int busca(Arvore* a, int n);
+void imprimePre(Arvore* a);
+void imprimeIn(Arvore* a);
+void imprimePos(Arvore* a);
+void insere(Arvore** a, int n);
+void imprimeAscendenteOrdem(Arvore* a);
+void imprimeDescendenteOrdem(Arvore* a);
+int buscaMaior(Arvore* a);
+int buscaMenor(Arvore* a);
+int getNosFolhas(Arvore* a);
+int getSomaValores(Arvore* a);
+int getNos(Arvore* a);
+
+int main() {
+    setlocale(LC_ALL, "Portuguese");
+    srand(time(NULL));
+    Arvore *D = criaNo(3, inicializa(), inicializa());
+    Arvore *E = criaNo(5, inicializa(), inicializa());
+    Arvore *F = criaNo(4, inicializa(), inicializa());
+    Arvore *G = criaNo(6, inicializa(), inicializa());
+    Arvore *B = criaNo(1, D, E);
+    Arvore *C = criaNo(2, F, G);
+    Arvore *A = criaNo(0, B, C);
+
+    imprimePre(A);
+    printf("\n");
+    imprimeIn(A);
+    printf("\n");
+    imprimePos(A);
+
+    if (!busca(A, 111)) {
+        printf("\nInformacao INEXISTENTE!\n");
+    } else {
+        printf("\nInformacao ENCONTRADA COM SUCESSO!\n");
+    }
+
+    A = libera(A);  // libera a árvore
+printf("\n\nCriando uma arvore binaria de busca:");
+
+    // Inserção de elementos na árvore
+    insere(&A, 7);
+    insere(&A, 9);
+    insere(&A, 5);
+    insere(&A, 1);
+    insere(&A, 8);
+    insere(&A, 4);
+    insere(&A, 10);
+    insere(&A, 61);
+    insere(&A, -1);
+
+    // Impressão em diferentes ordens
+    printf("\nPre-Ordem: ");
+    imprimePre(A);
+    printf("\nIn-Ordem: ");
+    imprimeIn(A);
+    printf("\nPos-Ordem: ");
+    imprimePos(A);
+
+    // Impressão em ordem ascendente e descendente
+    printf("\nOrdem Ascendente: ");
+    imprimeAscendenteOrdem(A);
+    printf("\nOrdem Descendente: ");
+    imprimeDescendenteOrdem(A);
+
+    // Busca pelo maior e menor elemento
+    printf("\nMaior Elemento: %d", buscaMaior(A));
+    printf("\nMenor Elemento: %d", buscaMenor(A));
+
+    // Cálculo da quantidade de nós folhas e somatório de valores
+    printf("\nQuantidade de Nós: %d", getNos(A));
+    printf("\nQuantidade de Nós Folhas: %d", getNosFolhas(A));
+    printf("\nSomatório de Valores: %d", getSomaValores(A));
+
+    // Libera a árvore novamente
+    A = libera(A);
+
+    printf("\n\n\nGerando uma arvore com 100 números aleatorios: ");
+    while(getNos(A)<100) {
+        int numero=1+(rand()%1000);
+        if (!busca(A, numero))insere(&A, numero);
+    }
+    printf("\nQuantidade de Nós: %d", getNos(A));
+    printf("\nOrdem Ascendente: ");
+    imprimeAscendenteOrdem(A);
+    printf("\nOrdem Descendente: ");
+    imprimeDescendenteOrdem(A);
+    return 0;
+}
+
+Arvore* inicializa() {
+    return NULL;
+}
+
+int estaVazia(Arvore* a) {
+    return a == NULL;
+}
+
+Arvore* criaNo(int n, Arvore* sae, Arvore* sad) {
+    Arvore* p = (Arvore*) malloc(sizeof(Arvore));
+    p->info = n;
+    p->sae = sae;
+    p->sad = sad;
+    return p;
+}
+
+Arvore* libera(Arvore* a) {
+    if (!estaVazia(a)) {
+        libera(a->sae);
+        libera(a->sad);
+        free(a);
+    }
+    return NULL;
+}
+
+int busca(Arvore* a, int n) {
+    if (estaVazia(a)) {
+        return 0;
+    } else {
+        if (a->info == n) {
+            return 1;
+        } else {
+            if (busca(a->sae, n)) {
+                return 1;
+            } else {
+                return busca(a->sad, n);
+            }
+        }
+    }
+}
+
+void imprimePre(Arvore* a) {
+    if (!estaVazia(a)) {
+        printf("%d ", a->info);
+        imprimePre(a->sae);
+        imprimePre(a->sad);
+    }
+}
+
+void imprimeIn(Arvore* a) {
+    if (!estaVazia(a)) {
+        imprimeIn(a->sae);
+        printf("%d ", a->info);
+        imprimeIn(a->sad);
+    }
+    //else printf("Está vazio ");
+}
+
+void imprimePos(Arvore* a) {
+    if (!estaVazia(a)) {
+        imprimePos(a->sae);
+        imprimePos(a->sad);
+        printf("%d ", a->info);
+    }
+}
+
+void insere(Arvore** a, int n) {
+    if (*a == NULL) {
+        *a = criaNo(n, inicializa(), inicializa());
+    } else {
+        if (n < (*a)->info) {
+            insere(&(*a)->sae, n);
+        } else if (n > (*a)->info) {
+            insere(&(*a)->sad, n);
+        }
+    }
+}
+//É igual ao in ordem
+void imprimeAscendenteOrdem(Arvore* a) {
+    if (!estaVazia(a)) {
+        imprimeAscendenteOrdem(a->sae);
+        printf("%d ", a->info);
+        imprimeAscendenteOrdem(a->sad);
+    }
+}
+// aqui é o InOrdem com o esquerda e direita invertidos.
+void imprimeDescendenteOrdem(Arvore* a) {
+    if (!estaVazia(a)) {
+        imprimeDescendenteOrdem(a->sad);
+        printf("%d ", a->info);
+        imprimeDescendenteOrdem(a->sae);
+    }
+}
+
+int buscaMaior(Arvore* a) {
+    if (estaVazia(a)) {
+        return 0;
+    } else {
+        if (a->sad == NULL) {
+            return a->info;
+        } else {
+            return buscaMaior(a->sad);
+        }
+    }
+}
+
+int buscaMenor(Arvore* a) {
+    if (estaVazia(a)) {
+        return 0;
+    } else {
+        if (a->sae == NULL) {
+            return a->info;
+        } else {
+            return buscaMenor(a->sae);
+        }
+    }
+}
+int getNos(Arvore* a) {
+    if(estaVazia(a)) {
+        return 0;
+    } else {
+        int n = 1; //contabiliza o nó raiz
+        n = n + getNos(a->sae); /* busca sae */
+        n = n + getNos(a->sad); /* busca sad */
+        return n;
+    }
+}
+
+int getNosFolhas(Arvore* a) {
+    if(estaVazia(a)) {
+        return 0;
+    } else {
+        int n = 0;
+        if(estaVazia(a->sae)&&estaVazia(a->sad))n++;
+        n = n + getNosFolhas(a->sae); /* busca sae */
+        n = n + getNosFolhas(a->sad); /* busca sad */
+        return n;
+    }
+}
+
+int getSomaValores(Arvore* a) {
+    if(estaVazia(a)) {
+        return 0;
+    } else {
+        int n = a->info;
+        n = n + getSomaValores(a->sae); /* busca sae */
+        n = n + getSomaValores(a->sad); /* busca sad */
+        return n;
+    }
+}
